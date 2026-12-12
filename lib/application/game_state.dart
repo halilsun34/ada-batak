@@ -65,15 +65,18 @@ class GameState {
     int startingPlayerIndex = 0,
     int currentRound = 1,
     List<int>? existingTotalScores,
+    String playerName = 'SİZ',
     Deck? deck,
   }) {
     final activeDeck = deck ?? Deck();
+    final humanName = playerName.trim().isEmpty ? 'SİZ' : playerName.trim();
 
     if (gameMode == GameMode.gommeli3lu || gameMode == GameMode.ucBesSekiz) {
       final deal = activeDeck.dealFor3PlayersBury(order: equalCardsOrder);
       const quotas = [8, 5, 3];
       final players = [
         Player.initial(0, PlayerSeat.south, hand: deal.hands[0]).copyWith(
+          name: humanName,
           totalScore: existingTotalScores != null && existingTotalScores.isNotEmpty
               ? existingTotalScores[0]
               : 0,
@@ -153,6 +156,7 @@ class GameState {
     final deal = activeDeck.dealFor4Players(order: equalCardsOrder);
     final players = [
       Player.initial(0, PlayerSeat.south, hand: deal.hands[0]).copyWith(
+        name: humanName,
         totalScore: existingTotalScores != null && existingTotalScores.isNotEmpty
             ? existingTotalScores[0]
             : 0,

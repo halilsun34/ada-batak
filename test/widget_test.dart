@@ -426,5 +426,99 @@ void main() {
       await tester.pump();
       expect(find.byType(HowToPlayModal), findsNothing);
     });
+
+    testWidgets('Oyuncu adı ayarlardan değiştirilebilir ve masada hemen güncellenir',
+        (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+          child: const BatakClubApp(),
+        ),
+      );
+
+      expect(find.textContaining('SİZ'), findsWidgets);
+
+      await tester.tap(find.byKey(const Key('settings_gear_button')));
+      await tester.pump();
+
+      await tester.ensureVisible(find.byKey(const Key('edit_player_name_button')));
+      await tester.tap(find.byKey(const Key('edit_player_name_button')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('player_name_text_field')),
+        'Halil',
+      );
+      await tester.tap(find.byKey(const Key('save_player_name_button')));
+      await tester.pumpAndSettle();
+
+      expect(prefs.getString('batak_player_name'), 'Halil');
+      expect(find.text('OYUNCU ADI: Halil'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('close_settings_button')));
+      await tester.tap(find.byKey(const Key('close_settings_button')));
+      await tester.pump();
+      expect(find.textContaining('Halil'), findsOneWidget);
+    });
+
+    testWidgets('Tur sonu puan tablosunda SONRAKİ EL butonu alttaki rozetlerin altında kalmaz ve tıklanabilir',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 760));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+          child: const BatakClubApp(),
+        ),
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(BatakClubApp)),
+      );
+
+      // 1. turun sonunu simüle et
+      final notifier = container.read(gameProvider.notifier);
+      final current = container.read(gameProvider);
+      notifier.state = current.copyWith(
+        phase: GamePhase.roundOver,
+        currentRound: 1,
+        targetRounds: 3,
+        lastRoundBreakdown: [
+          for (final p in current.players)
+            RoundScoreBreakdown(
+              playerId: p.id,
+              playerName: p.name,
+              tricksWon: 3,
+              bidOrTarget: p.id == 2 ? 5 : null,
+              scoreDelta: p.id == 2 ? -5 : 3,
+              newTotalScore: p.id == 2 ? -5 : 3,
+              succeeded: p.id != 2,
+            ),
+        ],
+      );
+      await tester.pump();
+
+      final continueButton = find.byKey(const Key('scoreboard_continue_button'));
+      expect(continueButton, findsOneWidget);
+      expect(find.text('SONRAKİ EL'), findsOneWidget);
+
+      // Buton başka bir widget'ın altında kalmamalı, tıklanabilmeli
+      await tester.tap(continueButton);
+      await tester.pump();
+
+      expect(container.read(gameProvider).currentRound, 2);
+      expect(container.read(gameProvider).phase, GamePhase.bidding);
+    });
   });
 }

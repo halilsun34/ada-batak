@@ -16,6 +16,7 @@ class SettingsModal extends StatelessWidget {
   final VoidCallback onToggleTrumpRule;
   final VoidCallback? onToggleGameSpeed;
   final VoidCallback onSwitchTheme;
+  final ValueChanged<String>? onPlayerNameChanged;
   final VoidCallback onClose;
 
   const SettingsModal({
@@ -31,6 +32,7 @@ class SettingsModal extends StatelessWidget {
     required this.onToggleTrumpRule,
     this.onToggleGameSpeed,
     required this.onSwitchTheme,
+    this.onPlayerNameChanged,
     required this.onClose,
   });
 
@@ -196,6 +198,19 @@ class SettingsModal extends StatelessWidget {
                   ),
                 ),
 
+                // Oyuncu Adı Düzenleme Satırı
+                if (onPlayerNameChanged != null) ...[
+                  _AdaOptionTile(
+                    key: const Key('edit_player_name_button'),
+                    icon: Icons.person_outline_rounded,
+                    trailingIcon: Icons.edit_rounded,
+                    label: 'OYUNCU ADI: ${settings.playerName}',
+                    accentColor: const Color(0xFFE5B84B),
+                    onTap: () => _showEditPlayerNameDialog(context),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+
                 // Satır 1: Yardım & Eş Kartları
                 Row(
                   children: [
@@ -340,6 +355,18 @@ class SettingsModal extends StatelessWidget {
     );
   }
 
+  Future<void> _showEditPlayerNameDialog(BuildContext context) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return _EditPlayerNameDialog(initialName: settings.playerName);
+      },
+    );
+    if (result != null) {
+      onPlayerNameChanged?.call(result);
+    }
+  }
+
   IconData _iconForMode(GameMode mode) {
     switch (mode) {
       case GameMode.ihaleli:
@@ -407,17 +434,23 @@ class _AdaModeButton extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: isSelected
-                        ? const Color(0xFFFFF59D)
-                        : Colors.white.withValues(alpha: 0.88),
-                    fontSize: 13.8,
-                    fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
-                    letterSpacing: 0.5,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: isSelected
+                            ? const Color(0xFFFFF59D)
+                            : Colors.white.withValues(alpha: 0.88),
+                        fontSize: 13.8,
+                        fontWeight:
+                            isSelected ? FontWeight.w900 : FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -450,6 +483,7 @@ class _AdaModeButton extends StatelessWidget {
 
 class _AdaOptionTile extends StatelessWidget {
   final IconData icon;
+  final IconData? trailingIcon;
   final String label;
   final Color accentColor;
   final VoidCallback onTap;
@@ -457,6 +491,7 @@ class _AdaOptionTile extends StatelessWidget {
   const _AdaOptionTile({
     super.key,
     required this.icon,
+    this.trailingIcon,
     required this.label,
     required this.accentColor,
     required this.onTap,
@@ -470,8 +505,8 @@ class _AdaOptionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(13),
         onTap: onTap,
         child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0xFF1A2530),
             borderRadius: BorderRadius.circular(13),
@@ -488,16 +523,20 @@ class _AdaOptionTile extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Color(0xFFECEFF1),
-                    fontSize: 11.8,
+                    fontSize: 11.4,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.2,
+                    letterSpacing: 0.15,
                   ),
                 ),
               ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 6),
+                Icon(trailingIcon, size: 15, color: accentColor),
+              ],
             ],
           ),
         ),
@@ -547,15 +586,17 @@ class _AdaActionFooterButton extends StatelessWidget {
               Icon(icon, size: 16, color: Colors.white),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.3,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
               ),
@@ -563,6 +604,106 @@ class _AdaActionFooterButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _EditPlayerNameDialog extends StatefulWidget {
+  final String initialName;
+
+  const _EditPlayerNameDialog({required this.initialName});
+
+  @override
+  State<_EditPlayerNameDialog> createState() => _EditPlayerNameDialogState();
+}
+
+class _EditPlayerNameDialogState extends State<_EditPlayerNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.initialName == 'SİZ' ? '' : widget.initialName,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFF131C24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE5B84B), width: 1.5),
+      ),
+      title: const Text(
+        'Oyuncu Adını Değiştir',
+        style: TextStyle(
+          color: Color(0xFFE5B84B),
+          fontWeight: FontWeight.w800,
+          fontSize: 17,
+        ),
+      ),
+      content: TextField(
+        key: const Key('player_name_text_field'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: 14,
+        textCapitalization: TextCapitalization.words,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Adınız (boş bırakılırsa: SİZ)',
+          hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+          counterStyle: const TextStyle(color: Colors.white54),
+          filled: true,
+          fillColor: const Color(0xFF1A2530),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.white24),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(
+              color: Color(0xFFE5B84B),
+              width: 1.5,
+            ),
+          ),
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(
+            'İPTAL',
+            style: TextStyle(color: Colors.white60),
+          ),
+        ),
+        ElevatedButton(
+          key: const Key('save_player_name_button'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF00C853),
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text(
+            'KAYDET',
+            style: TextStyle(fontWeight: FontWeight.w900),
+          ),
+        ),
+      ],
     );
   }
 }

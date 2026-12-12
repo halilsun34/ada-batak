@@ -289,25 +289,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       ),
                     ),
 
-                  // Orta alan: Tur Sonu veya Oyun Sonu Puan Tablosu
-                  if (gameState.phase == GamePhase.roundOver ||
-                      gameState.phase == GamePhase.gameOver)
-                    Align(
-                      alignment: const Alignment(0.0, -0.24),
-                      child: ScoreboardModal(
-                        currentRound: gameState.currentRound,
-                        targetRounds: gameState.targetRounds,
-                        isGameOver: gameState.phase == GamePhase.gameOver,
-                        players: gameState.players,
-                        lastRoundBreakdown: gameState.lastRoundBreakdown,
-                        onNextRoundOrNewGame: () {
-                          ref
-                              .read(gameProvider.notifier)
-                              .proceedToNextRoundOrNewGame();
-                        },
-                      ),
-                    ),
-
                   // Durum bilgi şeridi (ör. Herkes pas geçti / İhaleyi kim aldı)
                   if (gameState.statusBanner != null)
                     Positioned(
@@ -486,6 +467,31 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     ),
                   ),
 
+                  // Tur Sonu veya Oyun Sonu Puan Tablosu (Tüm HUD rozetlerinin üzerinde)
+                  if (gameState.phase == GamePhase.roundOver ||
+                      gameState.phase == GamePhase.gameOver)
+                    Positioned.fill(
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        child: SafeArea(
+                          child: Center(
+                            child: ScoreboardModal(
+                              currentRound: gameState.currentRound,
+                              targetRounds: gameState.targetRounds,
+                              isGameOver: gameState.phase == GamePhase.gameOver,
+                              players: gameState.players,
+                              lastRoundBreakdown: gameState.lastRoundBreakdown,
+                              onNextRoundOrNewGame: () {
+                                ref
+                                    .read(gameProvider.notifier)
+                                    .proceedToNextRoundOrNewGame();
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
                   // Açılır Ayarlar Menüsü (Dişli butonuna basıldığında)
                   if (_isSettingsOpen)
                     Positioned.fill(
@@ -554,6 +560,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                                 ref
                                     .read(settingsProvider.notifier)
                                     .switchTableTheme();
+                              },
+                              onPlayerNameChanged: (newName) async {
+                                await ref
+                                    .read(settingsProvider.notifier)
+                                    .setPlayerName(newName);
+                                final updated = ref.read(settingsProvider);
+                                ref
+                                    .read(gameProvider.notifier)
+                                    .updatePlayerName(updated.playerName);
                               },
                               onClose: () =>
                                   setState(() => _isSettingsOpen = false),

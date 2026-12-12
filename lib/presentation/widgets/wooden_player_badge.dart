@@ -77,24 +77,26 @@ class WoodenPlayerBadge extends StatelessWidget {
                     const SizedBox(width: 5),
                   ],
                   Flexible(
-                    child: Text(
-                      _formatDisplayLabel(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isCurrentTurn
-                            ? const Color(0xFFFFF59D)
-                            : const Color(0xFFF3ECE3),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14.2,
-                        letterSpacing: 0.7,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black87,
-                            offset: Offset(1, 1),
-                            blurRadius: 3,
-                          ),
-                        ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _formatDisplayLabel(),
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: isCurrentTurn
+                              ? const Color(0xFFFFF59D)
+                              : const Color(0xFFF3ECE3),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.2,
+                          letterSpacing: 0.7,
+                          shadows: const [
+                            Shadow(
+                              color: Colors.black87,
+                              offset: Offset(1, 1),
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -143,24 +145,26 @@ class WoodenPlayerBadge extends StatelessWidget {
                     const SizedBox(width: 4),
                   ],
                   Flexible(
-                    child: Text(
-                      _formatDisplayLabel(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isCurrentTurn
-                            ? const Color(0xFFFFF59D)
-                            : const Color(0xFFF3ECE3),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.8,
-                        letterSpacing: 0.7,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black87,
-                            offset: Offset(1, 1),
-                            blurRadius: 3,
-                          ),
-                        ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _formatDisplayLabel(),
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: isCurrentTurn
+                              ? const Color(0xFFFFF59D)
+                              : const Color(0xFFF3ECE3),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.8,
+                          letterSpacing: 0.7,
+                          shadows: const [
+                            Shadow(
+                              color: Colors.black87,
+                              offset: Offset(1, 1),
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

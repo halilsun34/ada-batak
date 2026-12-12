@@ -35,6 +35,7 @@ class GameNotifier extends Notifier<GameState> {
       targetRounds: settings.targetRounds,
       gameMode: settings.gameMode,
       equalCardsOrder: settings.equalCardsOrder,
+      playerName: settings.playerName,
     );
     Future.microtask(_scheduleBotTurnIfNeeded);
     return initial;
@@ -50,6 +51,7 @@ class GameNotifier extends Notifier<GameState> {
       targetRounds: settings.targetRounds,
       gameMode: activeMode,
       equalCardsOrder: settings.equalCardsOrder,
+      playerName: settings.playerName,
     );
     _scheduleBotTurnIfNeeded();
   }
@@ -65,6 +67,18 @@ class GameNotifier extends Notifier<GameState> {
   /// Hedef tur sayısı değiştiğinde state'i günceller
   void syncTargetRounds(int newTargetRounds) {
     state = state.copyWith(targetRounds: newTargetRounds);
+  }
+
+  /// Oyuncu adı değiştiğinde masadaki insan oyuncunun adını anında günceller
+  void updatePlayerName(String newName) {
+    final normalized = newName.trim().isEmpty ? 'SİZ' : newName.trim();
+    final updatedPlayers = state.players.map((p) {
+      if (p.seat == PlayerSeat.south) {
+        return p.copyWith(name: normalized);
+      }
+      return p;
+    }).toList();
+    state = state.copyWith(players: updatedPlayers);
   }
 
   /// Tur sonu ekranından bir sonraki tura geçer veya oyun bittiyse yeni oyun başlatır
@@ -89,6 +103,7 @@ class GameNotifier extends Notifier<GameState> {
       startingPlayerIndex: nextStarter,
       currentRound: nextRound,
       existingTotalScores: scores,
+      playerName: settings.playerName,
     );
     _scheduleBotTurnIfNeeded();
   }

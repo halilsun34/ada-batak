@@ -86,6 +86,7 @@ class GameSettings {
   final TrumpRule trumpRule;
   final bool mustBreakTrump;
   final GameSpeed gameSpeed;
+  final String playerName;
 
   const GameSettings({
     this.gameMode = GameMode.ihaleli,
@@ -98,6 +99,7 @@ class GameSettings {
     this.trumpRule = TrumpRule.alwaysSpades,
     this.mustBreakTrump = true,
     this.gameSpeed = GameSpeed.normal,
+    this.playerName = 'SİZ',
   });
 
   static const List<int> availableTargetRounds = [3, 5, 7, 10, 15];
@@ -121,6 +123,7 @@ class GameSettings {
     TrumpRule? trumpRule,
     bool? mustBreakTrump,
     GameSpeed? gameSpeed,
+    String? playerName,
   }) {
     return GameSettings(
       gameMode: gameMode ?? this.gameMode,
@@ -133,6 +136,7 @@ class GameSettings {
       trumpRule: trumpRule ?? this.trumpRule,
       mustBreakTrump: mustBreakTrump ?? this.mustBreakTrump,
       gameSpeed: gameSpeed ?? this.gameSpeed,
+      playerName: playerName ?? this.playerName,
     );
   }
 
@@ -150,7 +154,8 @@ class GameSettings {
           tableTheme == other.tableTheme &&
           trumpRule == other.trumpRule &&
           mustBreakTrump == other.mustBreakTrump &&
-          gameSpeed == other.gameSpeed;
+          gameSpeed == other.gameSpeed &&
+          playerName == other.playerName;
 
   @override
   int get hashCode => Object.hash(
@@ -164,5 +169,6 @@ class GameSettings {
         trumpRule,
         mustBreakTrump,
         gameSpeed,
+        playerName,
       );
 }

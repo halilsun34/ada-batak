@@ -58,15 +58,20 @@ class BiddingPanel extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               const Expanded(
-                child: Text(
-                  'İHALE',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Color(0xFFE5B84B),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.0,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'İHALE',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: Color(0xFFE5B84B),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
                   ),
                 ),
               ),

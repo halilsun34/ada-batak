@@ -18,6 +18,7 @@ class SettingsNotifier extends Notifier<GameSettings> {
   static const _kTrumpRule = 'batak_trump_rule';
   static const _kMustBreakTrump = 'batak_must_break_trump';
   static const _kGameSpeed = 'batak_game_speed';
+  static const _kPlayerName = 'batak_player_name';
 
   @override
   GameSettings build() {
@@ -32,6 +33,7 @@ class SettingsNotifier extends Notifier<GameSettings> {
     final themeIdx = prefs.getInt(_kTableTheme) ?? 0;
     final trumpIdx = prefs.getInt(_kTrumpRule) ?? 0;
     final speedIdx = prefs.getInt(_kGameSpeed) ?? 0;
+    final savedName = prefs.getString(_kPlayerName)?.trim() ?? '';
 
     return GameSettings(
       gameMode: GameMode.values[modeIdx.clamp(0, GameMode.values.length - 1)],
@@ -49,6 +51,7 @@ class SettingsNotifier extends Notifier<GameSettings> {
       mustBreakTrump: prefs.getBool(_kMustBreakTrump) ?? true,
       gameSpeed:
           GameSpeed.values[speedIdx.clamp(0, GameSpeed.values.length - 1)],
+      playerName: savedName.isEmpty ? 'SİZ' : savedName,
     );
   }
 
@@ -66,6 +69,7 @@ class SettingsNotifier extends Notifier<GameSettings> {
     await prefs.setInt(_kTrumpRule, next.trumpRule.index);
     await prefs.setBool(_kMustBreakTrump, next.mustBreakTrump);
     await prefs.setInt(_kGameSpeed, next.gameSpeed.index);
+    await prefs.setString(_kPlayerName, next.playerName);
   }
 
   Future<void> setGameMode(GameMode mode) =>
@@ -97,4 +101,12 @@ class SettingsNotifier extends Notifier<GameSettings> {
 
   Future<void> toggleGameSpeed() =>
       _save(state.copyWith(gameSpeed: state.gameSpeed.toggled));
+
+  Future<void> setPlayerName(String name) {
+    final trimmed = name.trim();
+    final normalized = trimmed.isEmpty
+        ? 'SİZ'
+        : (trimmed.length > 14 ? trimmed.substring(0, 14) : trimmed);
+    return _save(state.copyWith(playerName: normalized));
+  }
 }
