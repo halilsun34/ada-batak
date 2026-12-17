@@ -36,10 +36,10 @@ workflows:
           flutter test
       - name: Android APK Oluştur (Universal Release)
         script: |
-          flutter build apk --release --build-name=1.0.0 --build-number=$BUILD_NUMBER --android-skip-build-dependency-validation
+          flutter build apk --release --build-name=1.0.1 --build-number=$BUILD_NUMBER --android-skip-build-dependency-validation
       - name: Android App Bundle Oluştur (Google Play Store formatı)
         script: |
-          flutter build appbundle --release --build-name=1.0.0 --build-number=$BUILD_NUMBER --android-skip-build-dependency-validation
+          flutter build appbundle --release --build-name=1.0.1 --build-number=$BUILD_NUMBER --android-skip-build-dependency-validation
     artifacts:
       - build/**/outputs/**/*.apk
       - build/**/outputs/**/*.aab
@@ -100,7 +100,7 @@ workflows:
       - name: iOS (.ipa) paketini derle
         script: |
           flutter build ipa --release \
-            --build-name=1.0.0 \
+            --build-name=1.0.1 \
             --build-number=$PROJECT_BUILD_NUMBER \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
